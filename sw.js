@@ -13,11 +13,19 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
   if (req.mode === "navigate") {
-    // newest page when online, the saved one when not
-    e.respondWith(fetch(req).then((res) => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put("./", copy)); }
-      return res;
-    }).catch(() => caches.match("./")));
+    // The newest page when the site answers well and quickly. Otherwise (no internet, the site
+    // down or answering with an error, or internet so slow it takes over 4 seconds) the saved copy.
+    e.respondWith((async () => {
+      const saved = await caches.match("./");
+      const fresh = fetch(req).then((res) => {
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put("./", copy)); }
+        return res;
+      });
+      if (!saved) return fresh;
+      const slow = new Promise((resolve) => setTimeout(() => resolve(null), 4000));
+      const res = await Promise.race([fresh.catch(() => null), slow]);
+      return res && res.ok ? res : saved;
+    })());
     return;
   }
   e.respondWith(caches.match(req).then((hit) => hit || fetch(req)));
