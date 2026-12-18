@@ -1,5 +1,5 @@
-// بابل جيم: keeps the app working without internet. Version bb70b3854aef
-const CACHE = "babylon-gym-bb70b3854aef";
+// بابل جيم: keeps the app working without internet. Version e7f8ef548c05
+const CACHE = "babylon-gym-e7f8ef548c05";
 const FILES = ["./", "./manifest.webmanifest", "./img/app/icon-192.png", "./img/app/icon-512.png", "./img/app/maskable-192.png", "./img/app/maskable-512.png", "./img/app/apple-touch-icon.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
